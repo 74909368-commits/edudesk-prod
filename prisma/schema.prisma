@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  relationMode = "foreignKeys"
+}
+
+model Sede {
+  id        Int       @id @default(autoincrement())
+  nombre    String
+  direccion String?
+  region    String?   @default("Region 1")
+  activo    Boolean   @default(true)
+  creadoEn  DateTime  @default(now())
+  usuarios  Usuario[]
+  cursos    Curso[]
+  alumnos   Alumno[]
+}
+
+model Usuario {
+  id                  Int           @id @default(autoincrement())
+  nombre              String
+  correo              String        @unique
+  password            String
+  intentosFallidos    Int       @default(0)
+  bloqueadoHasta      DateTime?
+  preguntaSeguridad   String?
+  respuestaSeguridad  String?
+  rol                 String
+  grado     String?
+  seccion   String?
+  cursoId   Int?
+  sedeId    Int?
+  region    String?
+  sede      Sede?         @relation(fields: [sedeId], references: [id])
+  curso     Curso?        @relation("DocenteCurso", fields: [cursoId], references: [id])
+  activo    Boolean       @default(true)
+  creadoEn  DateTime      @default(now())
+  tickets          Ticket[]         @relation("Reportante")
+  alumnos          PadreAlumno[]
+  solicitudesReset SolicitudReset[] @relation("SolicitanteReset")
+  resuelveReset    SolicitudReset[] @relation("CompletadoReset")
+  auditorias       Auditoria[] @relation("AuditoriaUsuario")
+  mensajesEnviados  MensajeChat[] @relation("MensajeEnviado")
+  mensajesRecibidos MensajeChat[] @relation("MensajeRecibido")
+
+  @@index([sedeId])
+}
+
+model Curso {
+  id        Int       @id @default(autoincrement())
+  grado     String
+  seccion   String
+  activo    Boolean   @default(true)
+  sedeId    Int?
+  sede      Sede?     @relation(fields: [sedeId], references: [id])
+  alumnos   Alumno[]
+  docentes  Usuario[] @relation("DocenteCurso")
+
+  @@unique([grado, seccion, sedeId])
+}
+
+model Alumno {
+  id              Int           @id @default(autoincrement())
+  nombre          String
+  fechaNacimiento DateTime?
+  activo          Boolean       @default(true)
+  cursoId         Int
+  sedeId    Int?
+  sede      Sede?         @relation(fields: [sedeId], references: [id])
+  curso     Curso         @relation(fields: [cursoId], references: [id])
+  padres    PadreAlumno[]
+  tickets   Ticket[]
+}
+
+model PadreAlumno {
+  padreId   Int
+  alumnoId  Int
+  padre     Usuario @relation(fields: [padreId], references: [id])
+  alumno    Alumno  @relation(fields: [alumnoId], references: [id])
+
+  @@id([padreId, alumnoId])
+}
+
+model Ticket {
+  id            Int         @id @default(autoincrement())
+  numero        String      @unique
+  plataforma    String
+  tipoProblema  String
+  descripcion        String
+  estado             String      @default("Abierto")
+  prioridad          String      @default("Normal")
+  referencia         String?
+  solucion           String?
+  creadoEn           DateTime    @default(now())
+  actualizadoEn      DateTime    @updatedAt
+  reportanteId       Int
+  alumnoId      Int?
+  tipoIncidenciaId   Int?
+  reportante    Usuario     @relation("Reportante", fields: [reportanteId], references: [id])
+  alumno        Alumno?     @relation(fields: [alumnoId], references: [id])
+  tipoIncidencia     TipoIncidencia? @relation(fields: [tipoIncidenciaId], references: [id], onDelete: SetNull)
+  historial          Historial[]
+  mensajesChat       MensajeChat[]
+
+  @@index([estado])
+  @@index([plataforma])
+  @@index([reportanteId])
+  @@index([alumnoId])
+  @@index([creadoEn])
+  @@index([prioridad, creadoEn])
+}
+
+model Permiso {
+  id     Int     @id @default(autoincrement())
+  rol    String
+  accion String
+  activo Boolean @default(true)
+
+  @@unique([rol, accion])
+}
+
+model TipoIncidencia {
+  id              Int      @id @default(autoincrement())
+  nombre          String
+  categoria       String
+  prioridad       String   @default("Medio")
+  activo          Boolean  @default(true)
+  recurrente      Boolean  @default(false)
+  creadoEn        DateTime @default(now())
+  tickets         Ticket[]
+}
+
+model Historial {
+  id            Int      @id @default(autoincrement())
+  ticketId      Int
+  ticket        Ticket   @relation(fields: [ticketId], references: [id])
+  estadoAntes   String
+  estadoDespues String
+  comentario    String?
+  creadoEn      DateTime @default(now())
+}
+
+model Auditoria {
+  id          Int      @id @default(autoincrement())
+  usuarioId   Int
+  usuario     Usuario  @relation("AuditoriaUsuario", fields: [usuarioId], references: [id])
+  accion      String
+  detalle     String?
+  ip          String?
+  creadoEn    DateTime @default(now())
+
+  @@index([usuarioId])
+  @@index([accion])
+  @@index([creadoEn])
+}
+
+model SolicitudReset {
+  id              Int       @id @default(autoincrement())
+  solicitanteId   Int
+  solicitante     Usuario   @relation("SolicitanteReset", fields: [solicitanteId], references: [id])
+  estado          String    @default("pendiente")
+  creadoEn        DateTime  @default(now())
+  completadoEn    DateTime?
+  completadoPorId Int?
+  completadoPor   Usuario?  @relation("CompletadoReset", fields: [completadoPorId], references: [id])
+  nuevaPassword   String?
+}
+
+model MensajeChat {
+  id         Int      @id @default(autoincrement())
+  contenido  String
+  creadoEn   DateTime @default(now())
+  emisorId   Int
+  emisor     Usuario  @relation("MensajeEnviado", fields: [emisorId], references: [id])
+  ticketId   Int?
+  ticket     Ticket?  @relation(fields: [ticketId], references: [id])
+  receptorId Int?
+  receptor   Usuario? @relation("MensajeRecibido", fields: [receptorId], references: [id])
+
+  @@index([ticketId])
+  @@index([emisorId])
+  @@index([receptorId])
+}

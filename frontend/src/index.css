@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+@theme {
+  --font-sans: "Montserrat", sans-serif;
+  --color-brand-primary: #005F75;
+  --color-brand-medium: #0065A1;
+  --color-brand-navy: #002A54;
+  --color-brand-cyan: #0089D0;
+  --color-brand-orange: #FF9800;
+  --color-brand-lime: #A8CF45;
+  --color-brand-bg-light: #F4F7FB;
+  --color-brand-dark: #272727;
+
+  /* Global mapping to transform standard components automatically */
+  --color-blue-900: #002A54;
+  --color-blue-800: #005F75;
+  --color-blue-700: #0065A1;
+  --color-blue-600: #0089D0;
+  --color-blue-500: #0065A1;
+  --color-blue-300: #A8CF45;
+  --color-blue-100: #F4F7FB;
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+  background-color: var(--color-brand-bg-light);
+}
+
+/* Custom scrollbar matching Innova Schools branding */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-brand-bg-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-brand-medium);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-navy);
+}
+
+/* Premium Header Bar Override for Edudesk v2 theme consistency */
+.bg-blue-900.text-white.shadow,
+.bg-blue-900.text-white.shadow-md {
+  background: linear-gradient(to right, var(--color-brand-navy), var(--color-brand-primary)) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding-top: 1rem !important;
+  padding-bottom: 1rem !important;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05) !important;
+}
+
+/* Also premium card roundness globally */
+.bg-white.rounded-xl.shadow-sm,
+.bg-white.rounded-xl.border {
+  border-radius: 20px !important;
+  border-color: #E2E8F0 !important;
+  /* gray-200 */
+}
+
+/* Premium Form Elements & Buttons override matching Montserrat */
+button.bg-blue-900,
+button.bg-blue-900:hover,
+a.bg-blue-900,
+a.bg-blue-900:hover {
+  background-color: var(--color-brand-navy) !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.025em !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+button.bg-blue-900:hover,
+a.bg-blue-900:hover {
+  background-color: var(--color-brand-primary) !important;
+  transform: translateY(-1px);
+}
+
+select,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+textarea {
+  border-radius: 12px !important;
+}
